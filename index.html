@@ -1,78 +1,115 @@
 <!DOCTYPE html>
+<!-- ============================================================
+     CALENDRIER DE L'AVENT
+     Le fichier a 3 parties :
+       1. <style>  : l'apparence (couleurs, tailles, bougies...)
+       2. <body>   : la structure de la page (titre, grille, panneau)
+       3. <script> : le comportement (jours, mots de passe, bougies)
+     ============================================================ -->
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
+  <!-- Adapte la page à la largeur de l'écran (téléphone, ordinateur) -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Titre affiché dans l'onglet du navigateur -->
   <title>Calendrier de l'Avent</title>
+
   <style>
+    /* =========================================================
+       1. COULEURS
+       Toutes les couleurs sont définies ici une seule fois.
+       Change une valeur ici et elle change partout dans la page.
+       ========================================================= */
     :root {
-      --bg: #2F1F16;
-      --card: #6D7645;
-      --card-2: #AEAC7A;
-      --accent: #e0b252;
-      --accent-hover: #f0c569;
-      --text: #f7f4ec;
-      --muted: #c6d2cc;
-      --success: #58b878;
-      --error: #e06c6c;
+      --bg: #10201b;            /* fond de la page (vert sapin très foncé) */
+      --card: #193129;          /* fond des cases et du panneau */
+      --card-2: #224237;        /* fond d'une case survolée par la souris */
+      --accent: #e0b252;        /* doré : titres, numéros, flammes, bouton */
+      --accent-hover: #f0c569;  /* doré plus clair quand on survole le bouton */
+      --text: #f7f4ec;          /* couleur du texte principal */
+      --muted: #c6d2cc;         /* texte secondaire, bougies éteintes */
+      --success: #58b878;       /* vert : message "mot de passe trouvé" */
+      --error: #e06c6c;         /* rouge : message d'erreur */
     }
+
+    /* Les tailles incluent les bordures et marges intérieures (plus simple à calculer) */
     * { box-sizing: border-box; }
+
+    /* =========================================================
+       2. PAGE GÉNÉRALE
+       ========================================================= */
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #1b3b30 0%, var(--bg) 70%);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; /* police */
+      background: radial-gradient(circle at top, #1b3b30 0%, var(--bg) 70%); /* dégradé : plus clair en haut */
       color: var(--text);
-      min-height: 100vh;
-      padding: 24px 16px 60px;
+      min-height: 100vh;          /* la page fait au moins la hauteur de l'écran */
+      padding: 24px 16px 60px;    /* marges intérieures : haut, côtés, bas */
     }
-    .container { max-width: 780px; margin: 0 auto; }
+    .container { max-width: 780px; margin: 0 auto; } /* largeur max du contenu, centré */
+
+    /* En-tête : titre + sous-titre */
     header { text-align: center; margin-bottom: 28px; }
-    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 4vw, 2.5rem); color: var(--accent); }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 4vw, 2.5rem); color: var(--accent); } /* taille qui s'adapte à l'écran */
     .subtitle { margin: 0; color: var(--muted); font-size: 1rem; }
+
+    /* =========================================================
+       3. GRILLE DES 24 JOURS
+       ========================================================= */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); /* autant de colonnes que possible, 96px min chacune */
+      gap: 12px;                  /* espace entre les cases */
       margin-bottom: 28px;
     }
+
+    /* Une case (un jour) */
     .day-btn {
       background: var(--card);
-      border: 1px solid rgba(224, 178, 82, 0.25);
-      border-radius: 14px;
+      border: 1px solid rgba(224, 178, 82, 0.25); /* bordure dorée transparente */
+      border-radius: 14px;        /* coins arrondis */
       padding: 16px 10px;
       color: var(--text);
-      cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;            /* curseur "main" au survol */
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease; /* animations douces */
       display: flex;
-      flex-direction: column;
+      flex-direction: column;     /* éléments empilés verticalement : bougie, numéro, statut */
       align-items: center;
       gap: 6px;
       font-size: 1rem;
       font-weight: 600;
     }
+    /* Case survolée par la souris : elle monte légèrement */
     .day-btn:hover {
       transform: translateY(-2px);
       background: var(--card-2);
       border-color: var(--accent);
     }
+    /* Case sélectionnée (celle affichée dans le panneau) */
     .day-btn.active {
       border-color: var(--accent);
       box-shadow: 0 0 0 2px rgba(224, 178, 82, 0.35);
     }
+    /* Case dont le mot de passe a été trouvé : teinte verte */
     .day-btn.unlocked {
       background: #1a3b29;
       border-color: rgba(88, 184, 120, 0.65);
     }
-    .day-num { font-size: 1.35rem; color: var(--accent); }
-    .day-status { font-size: 0.78rem; color: var(--muted); }
-    .day-btn.unlocked .day-status { color: #9be3b2; }
+    .day-num { font-size: 1.35rem; color: var(--accent); }       /* le grand numéro du jour */
+    .day-status { font-size: 0.78rem; color: var(--muted); }     /* "Jour X" ou "Débloqué" */
+    .day-btn.unlocked .day-status { color: #9be3b2; }            /* statut en vert si débloqué */
+
+    /* =========================================================
+       4. PANNEAU DU JOUR SÉLECTIONNÉ (devinette + mot de passe)
+       ========================================================= */
     .panel {
       background: var(--card);
       border: 1px solid rgba(224, 178, 82, 0.3);
       border-radius: 18px;
       padding: 24px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25); /* ombre sous le panneau */
     }
+    /* Ligne du haut : "Jour X" à gauche, badge à droite */
     .panel-header {
       display: flex;
       justify-content: space-between;
@@ -81,25 +118,31 @@
       margin-bottom: 14px;
     }
     .panel h2 { margin: 0; font-size: 1.4rem; color: var(--accent); }
+
+    /* Petit badge "Verrouillé" / "Débloqué" */
     .badge {
       font-size: 0.8rem;
       padding: 4px 10px;
-      border-radius: 999px;
+      border-radius: 999px;       /* forme de pilule */
       background: rgba(255, 255, 255, 0.08);
       color: var(--muted);
     }
     .badge.unlocked { background: rgba(88, 184, 120, 0.2); color: #9be3b2; }
+
+    /* Encadré de la devinette */
     .riddle-box {
       background: rgba(0, 0, 0, 0.2);
-      border-left: 4px solid var(--accent);
+      border-left: 4px solid var(--accent); /* trait doré à gauche */
       padding: 14px 16px;
       border-radius: 8px;
       margin-bottom: 20px;
       line-height: 1.5;
     }
+
+    /* Formulaire : champ de texte + bouton sur une ligne (passe à la ligne si trop étroit) */
     .form-row { display: flex; flex-wrap: wrap; gap: 10px; }
     input[type="text"] {
-      flex: 1 1 220px;
+      flex: 1 1 220px;            /* le champ prend la place disponible, 220px minimum */
       padding: 12px 14px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.18);
@@ -107,7 +150,9 @@
       color: var(--text);
       font-size: 1rem;
     }
-    input[type="text"]:focus { outline: none; border-color: var(--accent); }
+    input[type="text"]:focus { outline: none; border-color: var(--accent); } /* bordure dorée quand on écrit */
+
+    /* Bouton "Débloquer" */
     button.primary {
       padding: 12px 20px;
       border: none;
@@ -120,9 +165,13 @@
       transition: background 0.15s ease;
     }
     button.primary:hover { background: var(--accent-hover); }
+
+    /* Message sous le formulaire (erreur en rouge, succès en vert) */
     .message { margin-top: 12px; min-height: 22px; font-size: 0.95rem; }
     .message.error { color: var(--error); }
     .message.success { color: var(--success); }
+
+    /* Encadré "Surprise du jour", visible une fois le jour débloqué */
     .surprise-box {
       margin-top: 20px;
       padding: 18px;
@@ -132,54 +181,82 @@
       line-height: 1.6;
     }
     .surprise-box h3 { margin: 0 0 8px; color: #aeeec2; }
-    .surprise-box a { color: var(--accent); font-weight: 600; }
-    .helper-note { margin-top: 14px; font-size: 0.85rem; color: var(--muted); }
+    .surprise-box a { color: var(--accent); font-weight: 600; }   /* liens dans la surprise */
+    .helper-note { margin-top: 14px; font-size: 0.85rem; color: var(--muted); } /* petite astuce en bas */
 
-    /* ===== Bougies : allumées pour aujourd'hui et les jours passés ===== */
+    /* =========================================================
+       5. BOUGIES
+       Principe : la flamme est invisible par défaut.
+       Le script ajoute la classe "lit" (= allumée) aux cases
+       des jours atteints, et cette classe rend la flamme visible.
+       ========================================================= */
+
+    /* Taille et couleur de la bougie (le contour prend la couleur "currentColor") */
     .candle { width: 16px; height: 40px; color: var(--muted); overflow: visible; }
+
+    /* Couleur de la flamme et de son halo */
     .candle .flame, .candle .glow { fill: var(--accent); }
+
+    /* État par défaut : bougie éteinte */
     .candle .flame, .candle .glow {
-      opacity: 0;                       /* éteinte par défaut */
-      transition: opacity 0.6s ease;
+      opacity: 0;                       /* 0 = invisible */
+      transition: opacity 0.6s ease;    /* la flamme apparaît en fondu (0,6 seconde) */
       transform-box: fill-box;
-      transform-origin: 50% 100%;       /* vacille depuis la base */
+      transform-origin: 50% 100%;       /* la flamme bouge depuis sa base, comme une vraie */
     }
-    .day-btn.lit .candle { color: var(--text); }
-    .day-btn.lit .candle .flame { opacity: 1; animation: flicker 2.6s ease-in-out infinite; }
-    .day-btn.lit .candle .glow { opacity: 0.25; }
-    /* Petit décalage pour que les flammes ne bougent pas toutes en même temps */
+
+    /* Bougie allumée (case avec la classe "lit") */
+    .day-btn.lit .candle { color: var(--text); }   /* contour de la bougie plus clair */
+    .day-btn.lit .candle .flame { opacity: 1; animation: flicker 2.6s ease-in-out infinite; } /* flamme visible + vacille en boucle */
+    .day-btn.lit .candle .glow { opacity: 0.25; }  /* halo léger autour de la flamme */
+
+    /* Décalage du vacillement pour que les flammes ne bougent pas toutes en même temps */
     .day-btn:nth-child(3n) .candle .flame { animation-delay: -0.8s; }
     .day-btn:nth-child(3n+1) .candle .flame { animation-delay: -1.7s; }
-    /* Le jour d'aujourd'hui a une flamme un peu plus grande */
+
+    /* La bougie d'aujourd'hui (classe "today") : flamme plus grande, halo plus fort */
     .day-btn.today .candle .flame { transform: scale(1.15); }
     .day-btn.today .candle .glow { opacity: 0.4; }
+
+    /* L'animation du vacillement : la flamme s'étire, se tasse et penche un peu */
     @keyframes flicker {
-      0%, 100% { transform: scale(1, 1) rotate(0deg); }
-      30%      { transform: scale(0.94, 1.06) rotate(-2deg); }
-      60%      { transform: scale(1.04, 0.95) rotate(2deg); }
+      0%, 100% { transform: scale(1, 1) rotate(0deg); }       /* position normale */
+      30%      { transform: scale(0.94, 1.06) rotate(-2deg); } /* plus fine et haute, penche à gauche */
+      60%      { transform: scale(1.04, 0.95) rotate(2deg); }  /* plus large et basse, penche à droite */
     }
+
+    /* Si la personne a désactivé les animations dans son système : flammes immobiles */
     @media (prefers-reduced-motion: reduce) {
       .day-btn.lit .candle .flame { animation: none; }
     }
   </style>
 </head>
+
 <body>
   <div class="container">
+
+    <!-- ===== EN-TÊTE ===== -->
     <header>
       <h1>🎄 Calendrier de l'Avent</h1>
       <p class="subtitle">Choisis un jour, ouvre l'enveloppe pour lire la devinette et entre le mot de passe !</p>
     </header>
 
+    <!-- ===== GRILLE DES JOURS =====
+         Vide ici : le script la remplit avec les 24 cases (fonction renderGrid) -->
     <div class="grid" id="daysGrid"></div>
 
+    <!-- ===== PANNEAU DU JOUR SÉLECTIONNÉ =====
+         Les textes sont remplacés par le script (fonction renderPanel) -->
     <section class="panel" id="dayPanel">
       <div class="panel-header">
         <h2 id="panelTitle">Jour 1</h2>
         <span class="badge" id="panelBadge">Verrouillé</span>
       </div>
 
+      <!-- Ici s'affiche la devinette du jour -->
       <div class="riddle-box" id="riddleText"></div>
 
+      <!-- Formulaire pour taper le mot de passe -->
       <form id="unlockForm" class="form-row">
         <input
           type="text"
@@ -190,8 +267,10 @@
         <button type="submit" class="primary">Débloquer</button>
       </form>
 
+      <!-- Message "bon / mauvais mot de passe" -->
       <div class="message" id="feedbackMsg"></div>
 
+      <!-- Surprise : cachée ("hidden") tant que le jour n'est pas débloqué -->
       <div class="surprise-box" id="surpriseBox" hidden>
         <h3>✨ Surprise du jour</h3>
         <div id="surpriseContent"></div>
@@ -205,10 +284,14 @@
 
   <script>
     // =========================================================
-    // PERSONNALISEZ VOS 24 JOURS ICI
-    // - riddle : la devinette (ou rappel de la devinette dans l'enveloppe)
-    // - password : le mot de passe attendu
-    // - surpriseHtml : le texte ou lien dévoilé une fois débloqué
+    // A. PERSONNALISEZ VOS 24 JOURS ICI
+    // Chaque jour est un bloc { ... } avec :
+    //   - day          : le numéro du jour
+    //   - riddle       : la devinette (ou un rappel de l'enveloppe)
+    //   - password     : le mot de passe attendu
+    //   - surpriseHtml : ce qui s'affiche une fois débloqué
+    //                    (du HTML : <p>, <strong>, <a href="...">...)
+    // Pensez à la virgule entre deux blocs.
     // =========================================================
     const CALENDAR_DAYS = [
       {
@@ -226,7 +309,9 @@
       // Ajoutez les jours 3 à 24 sur le même modèle !
     ];
 
-    // Complète automatiquement les jours non encore remplis (3 à 24) pour éviter tout bug
+    // Complète automatiquement les jours pas encore écrits (jusqu'à 24),
+    // avec un texte par défaut et le mot de passe "jourN" (ex. "jour3").
+    // Dès que vous écrivez un jour vous-même au-dessus, celui-ci est ignoré.
     for (let d = CALENDAR_DAYS.length + 1; d <= 24; d++) {
       CALENDAR_DAYS.push({
         day: d,
@@ -236,48 +321,73 @@
       });
     }
 
-    // Année du calendrier : la bougie du jour N s'allume à partir du N décembre de cette année
+    // =========================================================
+    // B. BOUGIES : QUAND S'ALLUMENT-ELLES ?
+    // =========================================================
+
+    // Année du calendrier : la bougie du jour N s'allume à partir du N décembre de cette année.
+    // À changer si vous réutilisez le calendrier une autre année.
     const ADVENT_YEAR = 2026;
 
+    // Renvoie "vrai" si on est le jour indiqué ou après (= bougie allumée)
     function isDayReached(day) {
-      const now = new Date();
-      const dayDate = new Date(ADVENT_YEAR, 11, day); // 11 = décembre (les mois commencent à 0)
+      const now = new Date();                          // date et heure actuelles
+      const dayDate = new Date(ADVENT_YEAR, 11, day);  // le "day" décembre à minuit (11 = décembre, les mois commencent à 0)
       return now >= dayDate;
     }
 
+    // Renvoie "vrai" seulement si le jour indiqué est aujourd'hui (= flamme plus grande)
     function isToday(day) {
       const now = new Date();
       return now.getFullYear() === ADVENT_YEAR && now.getMonth() === 11 && now.getDate() === day;
     }
 
-    // Dessin d'une bougie : halo + flamme (allumables), mèche et corps rayé
+    // Le dessin d'une bougie (format SVG, coordonnées dans une zone de 18 x 46).
+    // Les éléments avec class="glow" et class="flame" sont ceux que le CSS allume ou éteint.
     const CANDLE_SVG = `
       <svg class="candle" viewBox="0 0 18 46" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true">
+        <!-- halo lumineux autour de la flamme -->
         <circle class="glow" cx="9" cy="7" r="7" stroke="none"/>
+        <!-- flamme (forme de goutte) -->
         <path class="flame" stroke="none" d="M9 1 C12.5 5 12.5 8.5 9 11 C5.5 8.5 5.5 5 9 1Z"/>
+        <!-- mèche -->
         <path d="M9 11 V15"/>
+        <!-- corps de la bougie -->
         <rect x="5" y="15" width="8" height="30" rx="1"/>
+        <!-- rayures décoratives sur la bougie -->
         <path d="M5 22 L13 19 M5 30 L13 27 M5 38 L13 35" opacity="0.5"/>
       </svg>`;
 
+    // =========================================================
+    // C. MÉMOIRE DES JOURS DÉBLOQUÉS
+    // Les jours débloqués sont gardés dans le navigateur (localStorage),
+    // pour qu'ils restent débloqués quand on revient sur la page.
+    // Changer STORAGE_KEY remet tout à zéro (utile pour une nouvelle année).
+    // =========================================================
     const STORAGE_KEY = "avent_2026_unlocked_days";
-    let unlockedDays = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
-    let selectedDay = 1;
+    let unlockedDays = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]")); // liste des jours déjà trouvés
+    let selectedDay = 1;  // jour affiché dans le panneau au chargement
 
-    // Normalise les réponses : minuscules, sans accents, espaces superflus retirés
+    // Prépare une réponse pour la comparaison : retire les espaces en trop,
+    // met en minuscules et enlève les accents ("Flocon " et "flocón" deviennent "flocon")
     function normalizeText(str) {
       return (str || "")
         .trim()
         .toLowerCase()
         .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[̀-ͯ]/g, "")
         .replace(/\s+/g, " ");
     }
 
+    // Enregistre la liste des jours débloqués dans le navigateur
     function saveUnlocked() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify([...unlockedDays]));
     }
 
+    // =========================================================
+    // D. RACCOURCIS VERS LES ÉLÉMENTS DE LA PAGE
+    // Chaque ligne retrouve un élément du HTML grâce à son id="..."
+    // =========================================================
     const daysGrid = document.getElementById("daysGrid");
     const panelTitle = document.getElementById("panelTitle");
     const panelBadge = document.getElementById("panelBadge");
@@ -288,47 +398,67 @@
     const surpriseBox = document.getElementById("surpriseBox");
     const surpriseContent = document.getElementById("surpriseContent");
 
+    // =========================================================
+    // E. DESSINER LA GRILLE DES 24 CASES
+    // =========================================================
     function renderGrid() {
-      daysGrid.innerHTML = "";
-      CALENDAR_DAYS.forEach((item) => {
+      daysGrid.innerHTML = "";   // vide la grille avant de la redessiner
+
+      CALENDAR_DAYS.forEach((item) => {          // pour chaque jour...
         const isUnlocked = unlockedDays.has(item.day);
+
+        // ...on crée un bouton (une case)
         const btn = document.createElement("button");
         btn.type = "button";
+
+        // Classes de la case : "active" si sélectionnée, "unlocked" si mot de passe trouvé
         btn.className = `day-btn ${item.day === selectedDay ? "active" : ""} ${isUnlocked ? "unlocked" : ""}`;
-        // Bougie allumée si le jour est atteint (aujourd'hui ou passé)
+
+        // Bougie : ajoute la classe "lit" si le jour est atteint, "today" si c'est aujourd'hui.
+        // classList.toggle(nom, condition) ajoute la classe si la condition est vraie, l'enlève sinon.
         btn.classList.toggle("lit", isDayReached(item.day));
         btn.classList.toggle("today", isToday(item.day));
+
+        // Contenu de la case : bougie, numéro, statut
         btn.innerHTML = `
           ${CANDLE_SVG}
           <span class="day-num">${item.day}</span>
           <span class="day-status">${isUnlocked ? "✓ Débloqué" : "🔒 Jour " + item.day}</span>
         `;
+
+        // Clic sur la case : on sélectionne ce jour et on remet le formulaire à zéro
         btn.addEventListener("click", () => {
           selectedDay = item.day;
           feedbackMsg.textContent = "";
           feedbackMsg.className = "message";
           passwordInput.value = "";
-          renderGrid();
-          renderPanel();
+          renderGrid();    // redessine la grille (pour déplacer le contour "active")
+          renderPanel();   // affiche la devinette du jour choisi
         });
-        daysGrid.appendChild(btn);
+
+        daysGrid.appendChild(btn);  // ajoute la case dans la grille
       });
     }
 
+    // =========================================================
+    // F. AFFICHER LE PANNEAU DU JOUR SÉLECTIONNÉ
+    // =========================================================
     function renderPanel() {
-      const current = CALENDAR_DAYS.find((d) => d.day === selectedDay);
+      const current = CALENDAR_DAYS.find((d) => d.day === selectedDay); // les infos du jour choisi
       const isUnlocked = unlockedDays.has(current.day);
 
       panelTitle.textContent = `Jour ${current.day}`;
       riddleText.textContent = current.riddle;
 
       if (isUnlocked) {
+        // Jour débloqué : on cache le formulaire et on montre la surprise
         panelBadge.textContent = "Débloqué";
         panelBadge.className = "badge unlocked";
         unlockForm.style.display = "none";
         surpriseBox.hidden = false;
         surpriseContent.innerHTML = current.surpriseHtml;
       } else {
+        // Jour verrouillé : on montre le formulaire et on cache la surprise
         panelBadge.textContent = "Verrouillé";
         panelBadge.className = "badge";
         unlockForm.style.display = "flex";
@@ -337,12 +467,17 @@
       }
     }
 
+    // =========================================================
+    // G. VÉRIFIER LE MOT DE PASSE (clic sur "Débloquer" ou touche Entrée)
+    // =========================================================
     unlockForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const current = CALENDAR_DAYS.find((d) => d.day === selectedDay);
-      const userGuess = normalizeText(passwordInput.value);
-      const expected = normalizeText(current.password);
+      e.preventDefault();  // empêche la page de se recharger
 
+      const current = CALENDAR_DAYS.find((d) => d.day === selectedDay);
+      const userGuess = normalizeText(passwordInput.value);  // ce qui a été tapé
+      const expected = normalizeText(current.password);      // la bonne réponse
+
+      // Champ vide
       if (!userGuess) {
         feedbackMsg.textContent = "Écris d'abord un mot de passe.";
         feedbackMsg.className = "message error";
@@ -350,6 +485,7 @@
       }
 
       if (userGuess === expected) {
+        // Bonne réponse : on mémorise le jour et on rafraîchit l'affichage
         unlockedDays.add(current.day);
         saveUnlocked();
         feedbackMsg.textContent = "Mot de passe trouvé !";
@@ -357,15 +493,20 @@
         renderGrid();
         renderPanel();
       } else {
+        // Mauvaise réponse
         feedbackMsg.textContent = "Ce n'est pas le bon mot de passe, réessaie !";
         feedbackMsg.className = "message error";
       }
     });
 
-    renderGrid();
-    renderPanel();
+    // =========================================================
+    // H. DÉMARRAGE
+    // =========================================================
+    renderGrid();   // dessine les 24 cases
+    renderPanel();  // affiche le jour 1
 
-    // Rallume les bougies si la page reste ouverte après minuit
+    // Toutes les minutes, redessine la grille : si la page reste ouverte
+    // après minuit, la bougie du nouveau jour s'allume toute seule.
     setInterval(renderGrid, 60 * 1000);
   </script>
 </body>
