@@ -134,6 +134,33 @@
     .surprise-box h3 { margin: 0 0 8px; color: #aeeec2; }
     .surprise-box a { color: var(--accent); font-weight: 600; }
     .helper-note { margin-top: 14px; font-size: 0.85rem; color: var(--muted); }
+
+    /* ===== Bougies : allumées pour aujourd'hui et les jours passés ===== */
+    .candle { width: 16px; height: 40px; color: var(--muted); overflow: visible; }
+    .candle .flame, .candle .glow { fill: var(--accent); }
+    .candle .flame, .candle .glow {
+      opacity: 0;                       /* éteinte par défaut */
+      transition: opacity 0.6s ease;
+      transform-box: fill-box;
+      transform-origin: 50% 100%;       /* vacille depuis la base */
+    }
+    .day-btn.lit .candle { color: var(--text); }
+    .day-btn.lit .candle .flame { opacity: 1; animation: flicker 2.6s ease-in-out infinite; }
+    .day-btn.lit .candle .glow { opacity: 0.25; }
+    /* Petit décalage pour que les flammes ne bougent pas toutes en même temps */
+    .day-btn:nth-child(3n) .candle .flame { animation-delay: -0.8s; }
+    .day-btn:nth-child(3n+1) .candle .flame { animation-delay: -1.7s; }
+    /* Le jour d'aujourd'hui a une flamme un peu plus grande */
+    .day-btn.today .candle .flame { transform: scale(1.15); }
+    .day-btn.today .candle .glow { opacity: 0.4; }
+    @keyframes flicker {
+      0%, 100% { transform: scale(1, 1) rotate(0deg); }
+      30%      { transform: scale(0.94, 1.06) rotate(-2deg); }
+      60%      { transform: scale(1.04, 0.95) rotate(2deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .day-btn.lit .candle .flame { animation: none; }
+    }
   </style>
 </head>
 <body>
@@ -209,6 +236,30 @@
       });
     }
 
+    // Année du calendrier : la bougie du jour N s'allume à partir du N décembre de cette année
+    const ADVENT_YEAR = 2026;
+
+    function isDayReached(day) {
+      const now = new Date();
+      const dayDate = new Date(ADVENT_YEAR, 11, day); // 11 = décembre (les mois commencent à 0)
+      return now >= dayDate;
+    }
+
+    function isToday(day) {
+      const now = new Date();
+      return now.getFullYear() === ADVENT_YEAR && now.getMonth() === 11 && now.getDate() === day;
+    }
+
+    // Dessin d'une bougie : halo + flamme (allumables), mèche et corps rayé
+    const CANDLE_SVG = `
+      <svg class="candle" viewBox="0 0 18 46" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true">
+        <circle class="glow" cx="9" cy="7" r="7" stroke="none"/>
+        <path class="flame" stroke="none" d="M9 1 C12.5 5 12.5 8.5 9 11 C5.5 8.5 5.5 5 9 1Z"/>
+        <path d="M9 11 V15"/>
+        <rect x="5" y="15" width="8" height="30" rx="1"/>
+        <path d="M5 22 L13 19 M5 30 L13 27 M5 38 L13 35" opacity="0.5"/>
+      </svg>`;
+
     const STORAGE_KEY = "avent_2026_unlocked_days";
     let unlockedDays = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
     let selectedDay = 1;
@@ -244,7 +295,11 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `day-btn ${item.day === selectedDay ? "active" : ""} ${isUnlocked ? "unlocked" : ""}`;
+        // Bougie allumée si le jour est atteint (aujourd'hui ou passé)
+        btn.classList.toggle("lit", isDayReached(item.day));
+        btn.classList.toggle("today", isToday(item.day));
         btn.innerHTML = `
+          ${CANDLE_SVG}
           <span class="day-num">${item.day}</span>
           <span class="day-status">${isUnlocked ? "✓ Débloqué" : "🔒 Jour " + item.day}</span>
         `;
@@ -309,6 +364,9 @@
 
     renderGrid();
     renderPanel();
+
+    // Rallume les bougies si la page reste ouverte après minuit
+    setInterval(renderGrid, 60 * 1000);
   </script>
 </body>
 </html>
