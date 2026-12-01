@@ -182,6 +182,16 @@
     }
     .surprise-box h3 { margin: 0 0 8px; color: #aeeec2; }
     .surprise-box a { color: var(--accent); font-weight: 600; }   /* liens dans la surprise */
+      /* Photos de la surprise : tiennent entières dans l'écran */
+    .surprise-box img {
+      display: block;
+      max-width: 100%;      /* jamais plus large que le panneau */
+      max-height: 80vh;     /* jamais plus haute que 80 % de l'écran */
+      width: auto;
+      height: auto;         /* garde les proportions */
+      margin: 10px auto 0;  /* centrée */
+      border-radius: 12px;
+    }
     .helper-note { margin-top: 14px; font-size: 0.85rem; color: var(--muted); } /* petite astuce en bas */
 
     /* =========================================================
