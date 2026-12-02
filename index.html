@@ -326,21 +326,46 @@
         day: 4,
         riddle: "Ouvre l'enveloppe n°4 pour lire la devinette du jour.",
         password: "Gstaad",
-          surpriseHtml: "<p>Bravo ! Une fondue digne de ce nom ! Le petit veau était adorable, la bouse de vache un peu moins. Et ensuite, hop sur les patins !</p><img src='photos/day4_1.jpg' alt='Souvenir du jour 1' /><img src='photos/day4_2.jpg' alt='Souvenir du jour 2' />"      } 
+          surpriseHtml: "<p>Bravo ! Une fondue digne de ce nom ! Le petit veau était adorable, la bouse de vache un peu moins. Et ensuite, hop sur les patins !</p><img src='photos/day4_1.jpg' alt='Souvenir du jour 1' /><img src='photos/day4_2.jpg' alt='Souvenir du jour 2' />"
+     },
+     {
+        day: 5,
+        riddle: "Ouvre l'enveloppe n°5 pour lire la devinette du jour.",
+        password: "Bière",
+        surpriseHtml: "<p>Bravo ! Eh oui, en début d'année nous avons visité le pays de la bière. Et tu en as profité pour en déguster une bonne quantité haha ! </p><img src='photos/day5_1.jpg' alt='Souvenir du jour 1' /><img src='photos/day5_2.jpg' alt='Souvenir du jour 2' />"
+      },
+       {
+        day: 6,
+        riddle: "Ouvre l'enveloppe n°6 pour lire la devinette du jour.",
+        password: "Raquettes",
+        surpriseHtml: "<p>Bravo ! Une belle randonnée dans les bois enneigés ! Quelle chance d'avoir ramené nos raquettes ! Et les sandwiches étaient divins, encore miam ! </p><img src='photos/day3.jpg' alt='Souvenir du jour:'>"
+      },
+       {
+        day: 7,
+        riddle: "Ouvre l'enveloppe n°7 pour lire la devinette du jour.",
+        password: "Deutsches Museum",
+        surpriseHtml: "<p>Bravo ! Ce musée était, comme on nous l'avait dit, fascinant. Tellement que je regrette encore de n'avoir peu eu le temps de faire l'étage des chiffrements et des codes. D'ailleurs, malheureusement tu y as laissé ton pendentif... mais on va lui faire un remplaçant ! </p><img src='photos/day3.jpg' alt='Souvenir du jour:'>"
+      },
+     {
+        day: 8,
+        riddle: "Ouvre l'enveloppe n°8 pour lire la devinette du jour.",
+        password: "Bière",
+        surpriseHtml: "<p>Bravo ! Eh oui, en début d'année nous avons visité le pays de la bière. Et tu en as profité pour en déguster une bonne quantité haha ! </p><img src='photos/day3.jpg' alt='Souvenir du jour:'>"
+      },
+       {
+        day: 9,
+        riddle: "Ouvre l'enveloppe n°9 pour lire la devinette du jour.",
+        password: "Raquettes",
+        surpriseHtml: "<p>Bravo ! Une belle randonnée dans les bois enneigés ! Quelle chance d'avoir ramené nos raquettes ! Et les sandwiches étaient divins, encore miam ! </p><img src='photos/day3.jpg' alt='Souvenir du jour:'>"
+      },
+       {
+        day: 10,
+        riddle: "Ouvre l'enveloppe n°10 pour lire la devinette du jour.",
+        password: "Raquettes",
+        surpriseHtml: "<p>Bravo ! Une belle randonnée dans les bois enneigés ! Quelle chance d'avoir ramené nos raquettes ! Et les sandwiches étaient divins, encore miam ! </p><img src='photos/day3.jpg' alt='Souvenir du jour:'>"
+      }
       // Ajoutez les jours 3 à 24 sur le même modèle !
-    ];
-
-    // Complète automatiquement les jours pas encore écrits (jusqu'à 24),
-    // avec un texte par défaut et le mot de passe "jourN" (ex. "jour3").
-    // Dès que vous écrivez un jour vous-même au-dessus, celui-ci est ignoré.
-    for (let d = CALENDAR_DAYS.length + 1; d <= 24; d++) {
-      CALENDAR_DAYS.push({
-        day: d,
-        riddle: `Ouvre l'enveloppe n°${d} pour découvrir la devinette du jour.`,
-        password: `jour${d}`,
-        surpriseHtml: `<p>Surprise du jour ${d} à personnaliser dans le code !</p>`
-      });
-    }
+    ]
 
     // =========================================================
     // B. BOUGIES : QUAND S'ALLUMENT-ELLES ?
